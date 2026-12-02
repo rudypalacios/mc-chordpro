@@ -3,19 +3,21 @@ name: Release
 # Publishes a version: a git tag `v<version>` (the `version` of package.json) and a GitHub release whose
 # notes list what it includes (the merged PRs since the previous release, written by GitHub).
 #
-#   - A push to main that changes package.json releases its version, unless that tag already exists.
+#   - A push to main (the merge of the PR from develop that cuts a release) releases the version of
+#     package.json, unless that tag already exists.
 #   - Actions → Release → Run workflow releases the current version by hand, from main only.
 #
 # The tag points at the commit of main that is released (the merge commit of the PR), and the
 # checks run on that same commit.
 #
-# To make a new version: change `version` in package.json in a PR, and merge it.
+# Branches: PRs go to `develop` (the default branch). To cut a release, change `version` in package.json
+# on develop, then open a PR from develop to main and merge it: the tag is then the merge commit, so it holds
+# everything that was on develop, and the notes list every PR since the previous release.
 # Consumers pin the tag: "mc-chordpro": "github:rudypalacios/mc-chordpro#v0.1.0".
 
 on:
     push:
         branches: [main]
-        paths: [package.json]
     workflow_dispatch:
 
 permissions:
@@ -62,7 +64,7 @@ jobs:
                   TAG: ${{ steps.version.outputs.tag }}
               run: |
                   if gh release view "$TAG" >/dev/null 2>&1; then
-                      echo "$TAG is already released: change the version in package.json to release another."
+                      echo "::warning::$TAG is already released: nothing was published. Change the version in package.json (on develop) before merging to main to release another."
                       exit 0
                   fi
                   gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
