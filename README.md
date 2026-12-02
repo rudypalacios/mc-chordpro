@@ -37,6 +37,12 @@ npm run check      # tsc + node --test
 npm run build      # dist/
 ```
 
+## Releases
+
+A version is a tag `vX.Y.Z` with a GitHub release whose notes list what it includes. Change `version` in `package.json`
+in a PR; when it is merged to `main`, the `Release` workflow checks the package, tags it and writes the release (it can also be run
+by hand from Actions). Consumers pin the tag.
+
 ## License
 
 MIT, see [`LICENSE`](LICENSE).
