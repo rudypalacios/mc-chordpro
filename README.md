@@ -24,6 +24,7 @@ the tests prove it. A change to a rule is written there in the same change as th
 | Path | What |
 |---|---|
 | `src/chordpro/` | Parser, chords, transposition, lyrics HTML, syllables; the editor's pure rules (capitalise, letter case, insert, chord builder, places) |
+| `src/importer.ts`, `src/mass-parts.ts` | Reading a sheet written the usual way (chords on a line above the words, a header such as "ENTRADA: …", verse numbers) into ChordPro: one song or a whole Mass, and what the editor does when a sheet is pasted. `mass-parts.ts` has the names of the parts of the Mass the headers are read against |
 | `src/print/layout.ts` | The print cascade: normal, compact, two columns, several pages |
 | `test/` | Unit tests (`npm test`); `fixtures/golden.json` is what the public site's PHP and `song.js` answered |
 | `scripts/fixtures/` | Regenerates the golden file from the public site: `npm run fixtures -- ../musicos-catolicos` |
@@ -49,4 +50,4 @@ the previous release. Consumers pin the tag. It can also be run by hand from Act
 MIT, see [`LICENSE`](LICENSE).
 
 Not here yet (still in the apps): the stylesheets (`sheet.css`, `print.css`), the format bar and the chord sheet, and the
-PDF and photo importers.
+PDF and photo readers (they hand their text to `importer.ts`).
