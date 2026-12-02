@@ -37,5 +37,9 @@ npm run check      # tsc + node --test
 npm run build      # dist/
 ```
 
+## License
+
+MIT, see [`LICENSE`](LICENSE).
+
 Not here yet (still in the apps): the stylesheets (`sheet.css`, `print.css`), the format bar and the chord sheet, and the
 PDF and photo importers.
