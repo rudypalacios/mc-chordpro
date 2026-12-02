@@ -27,7 +27,7 @@ the tests prove it. A change to a rule is written there in the same change as th
 | `css/sheet.css` | The stylesheet of the lyrics on screen (the numbers of the verses, the chords over the words, the label, the chorus's rule). A host sets its colours with `--sheet-*` variables on `.song-sheet`; import it as `mc-chordpro/css/sheet.css` |
 | `src/importer.ts`, `src/mass-parts.ts` | Reading a sheet written the usual way (chords on a line above the words, a header such as "ENTRADA: …", verse numbers) into ChordPro: one song or a whole Mass, and what the editor does when a sheet is pasted. `mass-parts.ts` has the names of the parts of the Mass the headers are read against |
 | `src/print/layout.ts` | The print cascade: normal, compact, two columns, several pages |
-| `test/` | Unit tests (`npm test`); `fixtures/golden.json` is what the public site's PHP and `song.js` answered |
+| `test/` | Unit tests (`npm test`); `fixtures/golden.json` is what the public site's PHP and `song.js` answered. It is shipped (`mc-chordpro/fixtures/golden.json`) so the public site's own tests check its PHP and `song.js` against the same file |
 | `scripts/fixtures/` | Regenerates the golden file from the public site: `npm run fixtures -- ../musicos-catolicos` |
 | `docs/chordpro-contract.md` | The contract |
 
