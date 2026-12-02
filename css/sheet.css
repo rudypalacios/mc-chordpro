@@ -1,0 +1,207 @@
+/*
+ * The lyrics of a song as `sheetHtml` draws them (src/chordpro/sheet.ts): each word is a row of segments, a chord over the text
+ * sung from it; lines wrap between words only. The public site draws the same markup on the server with its own copy of these
+ * rules (musicos-catolicos, public/css/site.css, "Lyrics (ChordSheet)"): keep them in step (the contract, O9 and O10).
+ *
+ * The size comes from the element that holds the song (font-size), and the colours from custom properties a host sets on
+ * `.song-sheet` (all optional, with the defaults below):
+ *
+ *     --sheet-label-bg    background of a section's label
+ *     --sheet-label-fg    colour of the label's text
+ *     --sheet-rule        the rule at the left of a chorus
+ *     --sheet-note        the notes ({ci: bis}, {ci: x2})
+ *     --sheet-chord       the chords and the underline of the syllable they fall on
+ *     --sheet-lyric       the words (default: inherited)
+ *
+ * Nothing else of a host is read: no other variable and no font.
+ */
+.song-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4em;
+    padding-top: 0.6em;
+}
+
+.song-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    break-inside: avoid;
+}
+
+.song-section__label {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0.2em 0.6em;
+    background: var(--sheet-label-bg, #eceff3);
+    border-radius: 8px;
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sheet-label-fg, #5b6472);
+}
+
+/* The label sits close to its first line; the space before it (between sections) stays */
+.song-section__label + * {
+    margin-top: -0.3em;
+}
+
+/* Chorus: a rule at its left instead of a box, so it takes no extra room. Bridge, intro,
+   final… (other): an italic label. */
+.song-section--chorus {
+    padding-left: 0.6em;
+    border-left: 3px solid var(--sheet-rule, rgba(29, 95, 180, 0.45));
+}
+
+.song-section--other .song-section__label {
+    font-style: italic;
+}
+
+.song-sheet .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    line-height: 1.35;
+}
+
+.song-sheet .line--plain {
+    display: block;
+}
+
+/* A line of chords only (an intro) has no row of text under its chords, as on paper */
+.song-sheet .line--chords .lyr {
+    display: none;
+}
+
+/* A note at the end of a line of lyrics ({ci: bis}): beside the words, in italics. It travels with the
+   last word when the line wraps, and stays on one row itself */
+.song-sheet .line__note {
+    margin-left: 0.7em;
+    font-size: 0.85em;
+    font-style: italic;
+    color: var(--sheet-note, #6b7480);
+    white-space: nowrap;
+}
+
+/* Under the chords that end a line the note is already beside the words: no gap of its own */
+.song-sheet .lyr .line__note {
+    margin-left: 0;
+}
+
+/* An annotation on a line of its own, in the stanza ({ci: x2}) */
+.song-sheet .line--note {
+    display: block;
+    font-size: 0.8em;
+    font-style: italic;
+    color: var(--sheet-note, #6b7480);
+}
+
+.song-sheet .w {
+    display: inline-flex;
+    align-items: flex-end;
+}
+
+.song-sheet .seg {
+    display: inline-flex;
+    flex-direction: column;
+}
+
+.song-sheet .lyr {
+    white-space: pre;
+}
+
+.song-sheet .ch {
+    min-height: 1.2em;
+    padding-right: 0.35em;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: var(--sheet-chord, #1d5fb4);
+    white-space: nowrap;
+}
+
+/* The lyrics alone (a visitor turned the chords off): no chord, no line of only chords, and no underline that pointed at one */
+.song-sheet.is-lyrics-only .ch,
+.song-sheet.is-lyrics-only .line--chords {
+    display: none;
+}
+
+.song-sheet.is-lyrics-only .syl {
+    text-decoration: none;
+}
+
+/* The syllable the chord falls on */
+.song-sheet .syl {
+    text-decoration: underline;
+    text-decoration-color: var(--sheet-chord, #1d5fb4);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+/* The colour of the lyrics is the host's setting; on paper both colours are fixed (print.css of the host) */
+.song-sheet {
+    color: var(--sheet-lyric, inherit);
+}
+
+/*
+ * Verse numbers on screen, as on paper and on the public site: a stanza is numbered (1., 2.…) instead of
+ * carrying a "Verso N" label. The number hangs at the left of the lyrics, on the row of the words of the stanza's first
+ * sung line (under its chords), so every line of the stanza starts in one column. A label that does not begin with a
+ * word that says "verse" (Solista, Todos) is still shown. The room for the number is the sheet's own left padding (--verse-gutter), in em so it
+ * follows the size of the lyrics; the screens of this app have a gutter of only 1rem, and "fit to the screen" and the
+ * singing stage clip what hangs outside it, so the number is kept inside the sheet instead of in the page's margin.
+ * Wide screens: more room, and the chorus's rule at the left edge of the sheet (the title's edge), as in the PDF.
+ */
+@media screen {
+    .song-sheet {
+        --verse-gutter: 1.5em;
+        counter-reset: verse;
+        padding-left: var(--verse-gutter);
+    }
+
+    .song-section__label--verse {
+        display: none;
+    }
+
+    .song-section--verse .line--first {
+        counter-increment: verse;
+    }
+
+    /* A stanza with no sung line (an intro: chords and notes only) is not a verse: it takes no number, and the next stanza is the first */
+    .song-section--verse:not(:has(.line:not(.line--chords):not(.line--note))) .line--first {
+        counter-increment: none;
+    }
+
+    .song-section--verse .line--first.line--plain,
+    .song-section--verse .line--first > .w:first-child > .seg:first-child > .lyr {
+        position: relative;
+    }
+
+    .song-section--verse .line--first.line--plain::before,
+    .song-section--verse .line--first > .w:first-child > .seg:first-child > .lyr::before {
+        content: counter(verse) ".";
+        position: absolute;
+        top: 0;
+        right: 100%;
+        padding-right: 0.35em;
+        font-style: normal;
+        font-weight: 700;
+        line-height: inherit;
+    }
+}
+
+@media screen and (min-width: 900px) {
+    .song-sheet {
+        --verse-gutter: 1.9em;
+    }
+
+    .song-section--chorus {
+        margin-left: calc(var(--verse-gutter) * -1);
+        padding-left: calc(var(--verse-gutter) - 3px);
+    }
+
+    .song-section--verse .line--first.line--plain::before,
+    .song-section--verse .line--first > .w:first-child > .seg:first-child > .lyr::before {
+        padding-right: 0.5em;
+    }
+}
