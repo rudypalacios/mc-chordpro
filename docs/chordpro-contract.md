@@ -44,7 +44,7 @@ still unproven or different.
 | **I4** | A whole sheet read from a **PDF** or a **photo** reaches I3 as text. (Client only, WebAssembly; **not** carried to PHP, and the owner postponed any work on it, 2026-12-02.) | `pdf/`, `ocr/` |
 | **I5** | **Changing the key in the editor writes the new key into the text**: every bracket that is wholly a chord (also `[(D)]`, also typed in Latin) and the `{key: …}` directive move; the rest is left byte for byte. | `chordpro/transpose-body.ts` |
 | **I6** | The preview is the reading view drawn by the same renderer (`sheetHtml`); it only cuts each line at its syllables so a chord can be put on one by touching it. | `chordpro/edit-sheet.ts`, `places.ts` |
-| **I7** | Editor tools: insert a section, a note, a chorus, capo, tempo, time; change the case of the words (not of chords or directives); a chord built from note, accidental, number, terms and bass. | `insert.ts`, `letter-case.ts`, `chord-builder.ts`, `format-bar.ts` (the menu "Formato" / "Insertar": its entries and how they edit a field) |
+| **I7** | Editor tools: insert a section, a note, a chorus, capo, tempo, time; change the case of the words (not of chords or directives); a chord built from note, accidental, number, terms and bass. | `insert.ts`, `letter-case.ts`, `chord-builder.ts`, `format-bar.ts` (the menu "Formato" / "Insertar": its entries and how they edit a field), `editor/lyrics-toolbar.ts` + `lyrics-toolbar.css` (the bar that shows it, the same in every host) |
 
 I6 and I7 are about the *editor's interface*, not about what a song means; a place may offer them or not without
 making a song read differently. I1 to I5 change **what is stored**, so a place that writes songs must do them or
@@ -80,42 +80,54 @@ Checked on 2026-12-02 with the public site at `main` (after its #42, #43 and #45
 changed **nothing**, and all 2 800 tests of Lista pass. After its #48 only the transpositions changed (the spelling),
 and Lista's own `transpose` gives the same 4 462 values with no exception.
 
+Since 2026-12-03 the public site runs the same file in its own CI (`GoldenTest.php` for the PHP, `golden.test.js` for
+`song.js`; the file ships in this package as `mc-chordpro/fixtures/golden.json`), so a drift on either side fails a test.
+The admin does not carry a rule of its own: it bundles this package (`frontend/`), so what it does is the package's code.
+
 | Rule | Proven by | Lista | Public site | Admin |
 |---|---|---|---|---|
-| O1 parsing | fixtures: 72 songs, labels | ✅ | ✅ identical | ❌ does not read |
-| O2 chord names | fixtures: 97 chords | ✅ | ✅ identical | ❌ |
-| O3 spelling | fixtures: the transpositions of `song.js` (4 462 values) | ✅ | ✅ (its #48) | ❌ |
-| O4 transposition | fixtures: 97 chords × 23 shifts | ✅ | ✅ identical | ❌ |
-| O5 parentheses, end note | fixtures | ✅ | ✅ (since #43) | ❌ |
-| O6 syllables | fixtures: 131 words | ✅ | ✅ identical | ❌ |
-| O7 HTML | fixtures | ✅ | ✅ identical | ❌ |
-| O8 verse numbers | **no test** (CSS) | ✅ | ✅ on screen (#45) and on paper | ❌ |
-| O9 chord-only stanza | **no test** (CSS; its #48 was checked in Chromium by hand) | ✅ | ✅ (its #48) | ❌ |
-| O10 print cascade | fixtures: 346 cases | ✅ | ✅ identical | ❌ |
-| O10 print CSS | `sheet-print.css`: its shape is tested here; Lista's paper is pixel-identical to what it printed before (80 pages, four layouts) | ✅ uses the file | ✅ its own copy, **not compared** | ❌ |
+| O1 parsing | fixtures: 72 songs, labels | ✅ | ✅ identical, its CI | ✅ the package's parser |
+| O2 chord names | fixtures: 97 chords | ✅ | ✅ identical, its CI | ✅ the package |
+| O3 spelling | fixtures: the transpositions of `song.js` (4 462 values) | ✅ | ✅ (its #48), its CI | ✅ the preview shows it (`shownChord`) |
+| O4 transposition | fixtures: 97 chords × 23 shifts | ✅ | ✅ identical, its CI | ✅ the "Tono" buttons |
+| O5 parentheses, end note | fixtures | ✅ | ✅ (since #43), its CI | ✅ the package |
+| O6 syllables | fixtures: 131 words | ✅ | ✅ identical, its CI | ✅ the package |
+| O7 HTML | fixtures | ✅ | ✅ identical, its CI | ✅ the preview draws `sheetHtml` |
+| O8 verse numbers | **no test** (CSS) | ✅ | ✅ on screen (#45) and on paper | ✅ the preview uses `sheet.css` |
+| O9 chord-only stanza | **no test** (CSS; checked in Chromium by hand) | ✅ | ✅ (its #48) | ✅ `sheet.css` |
+| O10 print cascade | fixtures: 346 cases | ✅ | ✅ identical, its CI | — it does not print |
+| O10 print CSS | `sheet-print.css`: its shape is tested here; Lista's paper was checked pixel by pixel against what it printed before (80 pages, four layouts; by hand, not a test of the repo) | ✅ uses the file | ✅ its own copy, **compared rule by rule** (`print-sheet.test.js`) | — |
 | O11 copy | unit tests on each side, **not compared** | ✅ | ✅ (#45, `song-copy.js`) | — |
-| I1 capitalise | Lista's tests | ✅ | — | ❌ |
-| I2 Latin → English | fixtures for `english()`; importer tests | ✅ | ✅ in the parser's chords only | ❌ |
-| I3 paste conversion | Lista's tests | ✅ | — | ❌ |
-| I5 key into the text | Lista's tests | ✅ | — | ❌ |
+| I1 capitalise | this package's tests | ✅ | — | ✅ on leaving the field and on saving |
+| I2 Latin → English | fixtures for `english()`; importer tests | ✅ | ✅ in the parser's chords only | ✅ the package's parser |
+| I3 paste conversion | this package's tests (`importer`) | ✅ | — | ✅ with "Deshacer" |
+| I5 key into the text | this package's tests | ✅ | — | ✅ the "Tono" buttons |
+| I7 editor tools | `format-bar.ts`, `insert.ts`, `letter-case.ts`: tests here; the bar is one file for both hosts | ✅ all, with the chord builder | — | ✅ the same bar ("Formato", "Insertar", the key); **no chord builder** |
+
+The admin's glue (the field, the menus, the preview beside it) has unit tests for its pure parts and was checked in Chromium
+with the real Bootstrap by hand; the repository holds no browser test of it yet.
 
 ## 5. What is different or unproven today
 
 Differences to close (Lista's behaviour wins):
 
-1. **The admin writes with none of I1 to I5 and shows none of O1 to O10:** it cannot preview a song, and two
-   people can store the same lyrics differently depending on where they typed it.
+1. **The admin has no way to put a chord on a syllable by touch, and no chord builder** (I7): it writes the chords by
+   typing them. Everything else of the editor is shared.
+2. **The admin's browser behaviour is not tested in its repository** (only by hand, in Chromium).
 
 (Closed on 2026-12-02: **O3**, spelling, and **O9**, the chord-only stanza, in the public site's #48; Lista's golden test no
-longer carries an exception for the spelling.)
+longer carries an exception for the spelling. Closed on 2026-12-03: the admin reads, previews and edits a song with the
+package, and the public site checks itself against the golden file in its CI.)
 
 Not proven, so liable to drift without anyone noticing:
 
-4. **CSS (O8, O9, O10).** The fixtures compare HTML, not how it looks. Proposed: a small set of cases drawn in
-   Chromium at two widths and on paper, compared by structure (numbers shown, rows visible), not by pixels.
-5. **The input rules (I1 to I5)** are tested only in Lista. Proposed: Lista writes `entrada.json` (input → stored
-   text, with the warnings said) from its own tests, and any other place that writes songs must pass it. The
-   direction is the opposite of `golden.json` because here Lista is the only implementation.
+4. **CSS (O8, O9, O10).** The fixtures compare HTML, not how it looks. The print sheet is now one file whose copy on the site is
+   compared rule by rule, but nothing draws the screen sheet or the paper in a browser as a test of any repository.
+   Proposed: a small set of cases drawn in Chromium at two widths and on paper, compared by structure (numbers shown, rows
+   visible), not by pixels.
+5. **The input rules (I1 to I5)** are tested only in this package. Proposed: the package writes `entrada.json` (input →
+   stored text, with the warnings said) from its own tests, and any other place that writes songs must pass it. The
+   direction is the opposite of `golden.json` because here the package is the only implementation.
 6. **Copy (O11)** has two tests that never meet.
 
 ## 6. How a rule changes

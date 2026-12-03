@@ -62,3 +62,27 @@ describe('css/sheet-print.css', () => {
         assert.match(print, /content: counter\(verse\) "\."/);
     });
 });
+
+const toolbar = readFileSync(new URL('../css/lyrics-toolbar.css', import.meta.url), 'utf8');
+
+describe('css/lyrics-toolbar.css', () => {
+    it('reads no variable of a host: only its own --editor-* (and --sheet-label-*, which it sets)', () => {
+        const used = new Set([...toolbar.matchAll(/var\((--[a-z0-9-]+)/g)].map((match) => match[1]));
+
+        for (const name of used) {
+            assert.match(name ?? '', /^--(editor-[a-z-]+|sheet-label-(bg|fg))$/, `${name} is a host's variable`);
+        }
+    });
+
+    it('documents and defaults every colour variable it reads', () => {
+        const header = toolbar.slice(0, toolbar.indexOf('.composer {'));
+        for (const name of new Set([...toolbar.matchAll(/var\((--editor-[a-z-]+)/g)].map((match) => match[1]))) {
+            assert.ok(header.includes(name ?? ''), `${name} is described in the header`);
+            assert.match(toolbar, new RegExp(`${name}: `), `${name} has a default`);
+        }
+    });
+
+    it('is plain CSS: nothing to load and no font of its own', () => {
+        assert.ok(!/@import|url\(|@font-face|font-family/.test(toolbar));
+    });
+});
