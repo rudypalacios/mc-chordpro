@@ -28,3 +28,36 @@ describe('css/sheet.css', () => {
         assert.match(sheet, /\.line--chords \.lyr\s*\{\s*display: none/);
     });
 });
+
+const print = readFileSync(new URL('../css/sheet-print.css', import.meta.url), 'utf8');
+
+describe('css/sheet-print.css', () => {
+    it('is only the paper rules of the lyrics: inside @media print, with no selector of a host', () => {
+        const rules = print.slice(print.indexOf('@media print'));
+        assert.ok(rules.startsWith('@media print {'));
+        assert.ok(print.indexOf('@media', print.indexOf('@media print') + 1) === -1, 'one media block');
+        assert.ok(!/\.print-page|\.song-page|#print-root|#app|@page/.test(rules), 'a host selector or @page');
+        assert.ok(!/@import|url\(|@font-face|font-family/.test(print), 'it loads nothing and chooses no font');
+    });
+
+    it('reads one variable of a host, --sheet-print-rule, with a default', () => {
+        const used = new Set([...print.matchAll(/var\((--[a-z0-9-]+)/g)].map((match) => match[1]));
+        assert.deepEqual([...used].sort(), ['--sheet-print-rule']);
+        assert.match(print, /var\(--sheet-print-rule, #999\)/);
+    });
+
+    it('chooses the sheet by data-print on any ancestor, for the two versions and the three layouts', () => {
+        for (const version of ['chords', 'lyrics']) {
+            assert.match(print, new RegExp(`\\[data-print="${version}"\\]`));
+            for (const layout of ['compact', 'columns', 'pages']) {
+                assert.match(print, new RegExp(`song-sheet--${layout}-${version}`));
+            }
+        }
+    });
+
+    it('keeps the verse numbers and the chord-only stanza of the contract on paper', () => {
+        assert.match(print, /counter-increment: none/);
+        assert.match(print, /\.line--chords \.lyr\s*\{\s*display: none/);
+        assert.match(print, /content: counter\(verse\) "\."/);
+    });
+});
