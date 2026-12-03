@@ -1,6 +1,7 @@
 import { CASE_CHOICES, INSERT_CHOICES, type InsertChoice } from '../chordpro/format-bar.ts';
 import type { InsertKind } from '../chordpro/insert.ts';
 import type { CaseMode } from '../chordpro/letter-case.ts';
+import { h, stroke } from './dom.ts';
 
 /**
  * The bar of the lyrics box, in the editor of a song: the key (− key +) and two menus, "Formato" and "Insertar". Lista and the
@@ -25,37 +26,6 @@ export interface LyricsToolbar {
     /** The key of the text as it is shown (`null`: the text has no chord, so there is nothing to move) */
     setKey: (key: string | null) => void;
     dispose: () => void;
-}
-
-type Child = Node | string;
-
-/** Text always goes in as text, never as HTML */
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string | boolean> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
-    const element = document.createElement(tag);
-    for (const [name, value] of Object.entries(props)) {
-        if (value !== false) {
-            element.setAttribute(name, value === true ? '' : value);
-        }
-    }
-    element.append(...children);
-
-    return element;
-}
-
-/** The − and + of the key, drawn as a stroke so no font decides how they look */
-function stroke(path: string): SVGSVGElement {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    for (const [name, value] of Object.entries({
-        width: '20', height: '20', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor',
-        'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-    })) {
-        svg.setAttribute(name, value);
-    }
-    const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    shape.setAttribute('d', path);
-    svg.append(shape);
-
-    return svg;
 }
 
 /** How each item of "Insertar" will look in the song */
@@ -149,8 +119,8 @@ export function createLyricsToolbar(options: LyricsToolbarOptions): LyricsToolba
     });
 
     // The key, always in sight: − key +
-    const down = h('button', { type: 'button', 'aria-label': 'Bajar el tono un semitono' }, stroke('M5 12h14'));
-    const up = h('button', { type: 'button', 'aria-label': 'Subir el tono un semitono' }, stroke('M12 5v14M5 12h14'));
+    const down = h('button', { type: 'button', 'aria-label': 'Bajar el tono un semitono' }, stroke('minus'));
+    const up = h('button', { type: 'button', 'aria-label': 'Subir el tono un semitono' }, stroke('plus'));
     const key = h('span', { class: 'lyrics-toolbar__key', 'aria-live': 'polite' });
     down.addEventListener('click', () => options.onTone(-1));
     up.addEventListener('click', () => options.onTone(1));

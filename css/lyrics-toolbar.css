@@ -3,7 +3,7 @@
  * menus "Formato" and "Insertar" flush on top of the text. Lista and the admin load this same file, so the editor looks the
  * same in both. The host puts the bar and its `<textarea>` in one `.composer`.
  *
- * The colours come from custom properties a host sets on `.composer` (all optional, with the defaults below):
+ * The colours come from custom properties a host sets on an ancestor of `.composer` (all optional: each has a default where it is used):
  *
  *     --editor-bg           the box (behind the text)
  *     --editor-surface      the list that hangs from a menu
@@ -14,29 +14,21 @@
  *     --editor-accent       the open menu, the key, the focus
  *     --editor-accent-soft  what is under the cursor in a list
  *     --editor-accent-rule  the rule of a chorus in the sample
+ *     --editor-on-accent    the text on an accent-coloured button (chord-sheet.css)
  *
  * Sizes are in rem. Nothing else of a host is read.
  */
 .composer {
-    --editor-bg: #101216;
-    --editor-surface: #181b21;
-    --editor-bar: #1f232b;
-    --editor-border: #2e3440;
-    --editor-text: #eceff4;
-    --editor-muted: #a3abb9;
-    --editor-accent: #6cb8ff;
-    --editor-accent-soft: rgba(108, 184, 255, 0.15);
-    --editor-accent-rule: rgba(108, 184, 255, 0.45);
     display: flex;
     flex-direction: column;
-    background: var(--editor-bg);
-    border: 1px solid var(--editor-border);
+    background: var(--editor-bg, #101216);
+    border: 1px solid var(--editor-border, #2e3440);
     border-radius: 0.75rem;
 }
 
 .composer:focus-within {
-    border-color: var(--editor-accent);
-    box-shadow: 0 0 0 1px var(--editor-accent);
+    border-color: var(--editor-accent, #6cb8ff);
+    box-shadow: 0 0 0 1px var(--editor-accent, #6cb8ff);
 }
 
 .composer textarea {
@@ -56,7 +48,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    background: var(--editor-bar);
+    background: var(--editor-bar, #1f232b);
     border-radius: 0.7rem 0.7rem 0 0;
 }
 
@@ -73,7 +65,7 @@
     min-width: 2.75rem;
     min-height: 2.75rem;
     padding: 0;
-    color: var(--editor-text);
+    color: var(--editor-text, #eceff4);
     background: transparent;
     border: 0;
     border-top-left-radius: 0;
@@ -95,14 +87,14 @@
     text-align: center;
     font-size: 1.15rem;
     font-weight: 700;
-    color: var(--editor-accent);
+    color: var(--editor-accent, #6cb8ff);
 }
 
 .lyrics-toolbar__sep {
     align-self: stretch;
     width: 1px;
     margin: 0.5rem 0.25rem;
-    background: var(--editor-border);
+    background: var(--editor-border, #2e3440);
 }
 
 .lyrics-toolbar__wrap {
@@ -115,7 +107,7 @@
     gap: 0.4rem;
     min-height: 2.75rem;
     padding: 0 0.75rem;
-    color: var(--editor-text);
+    color: var(--editor-text, #eceff4);
     background: none;
     border: 0;
     border-radius: 0;
@@ -126,8 +118,8 @@
 
 .lyrics-toolbar__menu:hover,
 .lyrics-toolbar__menu[aria-expanded='true'] {
-    color: var(--editor-accent);
-    background: var(--editor-accent-soft);
+    color: var(--editor-accent, #6cb8ff);
+    background: var(--editor-accent-soft, rgba(108, 184, 255, 0.15));
 }
 
 /* The arrow is drawn, not typed */
@@ -151,14 +143,14 @@
     z-index: 8;
     width: min(19rem, 100%);
     padding: 0.25rem;
-    color: var(--editor-text);
-    background: var(--editor-surface);
-    border: 1px solid var(--editor-border);
+    color: var(--editor-text, #eceff4);
+    background: var(--editor-surface, #181b21);
+    border: 1px solid var(--editor-border, #2e3440);
     border-radius: 0.75rem;
     box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
     /* What the song's label wears in the sample, so it matches the list and not the page behind it */
-    --sheet-label-bg: var(--editor-bar);
-    --sheet-label-fg: var(--editor-muted);
+    --sheet-label-bg: var(--editor-bar, #1f232b);
+    --sheet-label-fg: var(--editor-muted, #a3abb9);
 }
 
 .lyrics-menu[hidden] {
@@ -172,7 +164,7 @@
 
 .lyrics-menu h4 {
     margin: 0.4rem 0.6rem 0.15rem;
-    color: var(--editor-muted);
+    color: var(--editor-muted, #a3abb9);
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -182,7 +174,7 @@
 .lyrics-menu hr {
     margin: 0.25rem 0.4rem;
     border: 0;
-    border-top: 1px solid var(--editor-border);
+    border-top: 1px solid var(--editor-border, #2e3440);
     opacity: 1;
 }
 
@@ -194,7 +186,7 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 0.35rem 0.6rem;
-    color: var(--editor-text);
+    color: var(--editor-text, #eceff4);
     background: none;
     border: 0;
     border-radius: 0.5rem;
@@ -205,7 +197,7 @@
 }
 
 .lyrics-menu__item:hover {
-    background: var(--editor-accent-soft);
+    background: var(--editor-accent-soft, rgba(108, 184, 255, 0.15));
 }
 
 .lyrics-menu__what {
@@ -215,7 +207,7 @@
 }
 
 .lyrics-menu__what small {
-    color: var(--editor-muted);
+    color: var(--editor-muted, #a3abb9);
     font-size: 0.75rem;
     font-weight: 400;
 }
@@ -224,7 +216,7 @@
     flex: none;
     padding: 0.05rem 0.35rem;
     color: inherit;
-    background: var(--editor-bar);
+    background: var(--editor-bar, #1f232b);
     border-radius: 0.3rem;
     font-size: 0.8rem;
     white-space: nowrap;
@@ -233,7 +225,7 @@
 .lyrics-menu__example {
     flex: none;
     min-width: 2.2rem;
-    color: var(--editor-accent);
+    color: var(--editor-accent, #6cb8ff);
     font-weight: 700;
     text-align: center;
 }
@@ -244,22 +236,22 @@
 }
 
 .lyrics-menu__note {
-    color: var(--editor-muted);
+    color: var(--editor-muted, #a3abb9);
     font-size: 0.85rem;
     font-style: italic;
 }
 
 .lyrics-menu__chorus {
     padding-left: 0.5rem;
-    border-left: 3px solid var(--editor-accent-rule);
+    border-left: 3px solid var(--editor-accent-rule, rgba(108, 184, 255, 0.45));
     font-size: 0.95rem;
 }
 
 .lyrics-menu__chip {
     display: inline-block;
     padding: 0.1rem 0.5rem;
-    color: var(--editor-accent);
-    background: var(--editor-accent-soft);
+    color: var(--editor-accent, #6cb8ff);
+    background: var(--editor-accent-soft, rgba(108, 184, 255, 0.15));
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 700;
