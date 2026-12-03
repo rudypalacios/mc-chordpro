@@ -41,8 +41,9 @@ describe('css/sheet-print.css', () => {
     });
 
     it('reads one variable of a host, --sheet-print-rule, with a default', () => {
-        const used = new Set([...print.matchAll(/var\((--[a-z0-9-]+)/g)].map((match) => match[1]));
-        assert.deepEqual([...used].sort(), ['--sheet-print-rule']);
+        const own = new Set([...print.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1]));
+        const fromHost = [...new Set([...print.matchAll(/var\((--[a-z0-9-]+)/g)].map((match) => match[1]))].filter((name) => !own.has(name));
+        assert.deepEqual(fromHost, ['--sheet-print-rule']);
         assert.match(print, /var\(--sheet-print-rule, #999\)/);
     });
 
