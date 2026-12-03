@@ -1,0 +1,252 @@
+/*
+ * The lyrics of a song on paper, as `sheetHtml` draws them (src/chordpro/sheet.ts): the chords over their syllable, the verse
+ * numbers, the lyrics-only sheet to hand out and the layouts PrintLayout chooses when a song would not fit one page
+ * (`song-sheet--{compact|columns|pages}-{chords|lyrics}`; src/print/layout.ts). It goes after `sheet.css`. The public site
+ * prints the same markup with its own copy of these rules (musicos-catolicos, public/css/site.css, "Print (song page)"): keep
+ * them in step (the contract, O9 and O10).
+ *
+ * Which sheet a page prints is decided by `data-print="chords"` or `data-print="lyrics"` on any ancestor of `.song-sheet`
+ * (the page that holds the song). The rest of the paper (the margins, the header, the fonts, the page breaks) is the host's.
+ * One colour comes from the host: `--sheet-print-rule` (the rule at the left of a chorus; default grey).
+ */
+@media print {
+    /* The labels are plain bold text on paper, at a fixed size (the screen's is relative to the lyrics) */
+    .song-section__label {
+        font-size: 13px;
+    }
+
+    /* ----- The sheet with chords (data-print="chords", and Ctrl+P) -----
+       A− / A+ (an inline --lyric-step) does not apply on paper. The chords, and the line
+       under their syllable, keep one color: a dark red that stands out without tiring the
+       eye (contrast 6.5:1 on white) and prints dark grey in black and white */
+    .song-sheet {
+        --chord-ink: #c00000;
+        counter-reset: verse;
+        gap: 12pt;
+        padding: 10pt 0 0 1.8em;
+        font-size: 13pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .song-section {
+        gap: 5pt;
+    }
+
+    .song-section__label + * {
+        margin-top: -2pt;
+    }
+
+    .song-sheet .line {
+        line-height: 1.15;
+    }
+
+    .song-sheet .ch {
+        min-height: 0;
+        font-size: 0.8em;
+        line-height: 1.1;
+        color: var(--chord-ink);
+    }
+
+    .song-sheet .syl {
+        text-decoration-color: var(--chord-ink);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.15em;
+    }
+
+    /* A line of chords only (an intro) has no text row under them */
+    .song-sheet .line--chords .lyr {
+        display: none;
+    }
+
+    /* The labels are plain bold text on paper */
+    .song-section__label {
+        padding: 0;
+        background: none;
+        border-radius: 0;
+    }
+
+    .song-section--chorus {
+        padding-left: 1.2em;
+        border-left: 1.5pt solid var(--sheet-print-rule, #999);
+    }
+
+    /* Each verse stanza is numbered (1., 2.…) in a margin at the left of the lyrics, on the
+       row of the words of its first sung line (under the chords, if any); the text keeps its
+       place. A label that only says "Verso 1" is left out: the number says it in less room */
+    .song-section__label--verse {
+        display: none;
+    }
+
+    .song-section--verse .line--first {
+        counter-increment: verse;
+    }
+
+    /* A stanza with no sung line (an intro: chords and notes only) is not a verse: it takes no number, and the next stanza is the first */
+    .song-section--verse:not(:has(.line:not(.line--chords):not(.line--note))) .line--first {
+        counter-increment: none;
+    }
+
+    .song-section--verse .line--first.line--plain,
+    .song-section--verse .line--first > .w:first-child > .seg:first-child > .lyr {
+        position: relative;
+    }
+
+    .song-section--verse .line--first.line--plain::before,
+    .song-section--verse .line--first > .w:first-child > .seg:first-child > .lyr::before {
+        content: counter(verse) ".";
+        position: absolute;
+        top: 0;
+        right: 100%;
+        padding-right: 0.5em;
+        font-style: normal;
+        font-weight: 700;
+    }
+
+    /* A stanza is never split between two pages */
+    .song-section {
+        break-inside: avoid;
+    }
+
+    /* ----- The sheet to hand out (data-print="lyrics", and songs without chords) -----
+       Lyrics only, larger (for every age), the chorus in bold as in hymn books; no musical
+       data, and no line that only had chords */
+    [data-print="lyrics"] .song-note,
+    [data-print="lyrics"] .song-sheet .ch,
+    [data-print="lyrics"] .song-sheet .line--chords {
+        display: none;
+    }
+
+    [data-print="lyrics"] .song-sheet {
+        display: block;
+        font-size: 16pt;
+    }
+
+    [data-print="lyrics"] .song-section {
+        gap: 2pt;
+    }
+
+    [data-print="lyrics"] .song-section + .song-section {
+        margin-top: 12pt;
+    }
+
+    /* A line too long for the width goes on indented, as in hymn books, so it does not read
+       as a new line */
+    [data-print="lyrics"] .song-sheet .line {
+        display: block;
+        padding-left: 1em;
+        text-indent: -1em;
+        line-height: 1.3;
+    }
+
+    [data-print="lyrics"] .song-sheet .w,
+    [data-print="lyrics"] .song-sheet .seg {
+        display: inline;
+    }
+
+    [data-print="lyrics"] .song-sheet .lyr {
+        white-space: normal;
+    }
+
+    [data-print="lyrics"] .song-sheet .syl {
+        text-decoration: none;
+    }
+
+    [data-print="lyrics"] .song-section--chorus {
+        font-weight: 700;
+    }
+
+    /* ----- When the sheet would not fit on a page (PrintLayout) -----
+       Compact: slightly smaller type, in one column. Columns: the same type in two columns on
+       one page, when even that does not fit. Pages: two columns over several pages */
+    [data-print="chords"] :is(.song-sheet--compact-chords, .song-sheet--columns-chords, .song-sheet--pages-chords) {
+        font-size: 12pt;
+    }
+
+    [data-print="chords"] :is(.song-sheet--compact-chords, .song-sheet--columns-chords, .song-sheet--pages-chords) .ch {
+        font-size: 0.75em;
+    }
+
+    [data-print="lyrics"] :is(.song-sheet--compact-lyrics, .song-sheet--columns-lyrics, .song-sheet--pages-lyrics) {
+        font-size: 14pt;
+    }
+
+    /* Two columns. A stanza never splits; the gap holds the numbers of the right column's
+       verses. The Chrome quirks decide the rest: in columns with an open height it adds a
+       blank page after the lyrics, unless the columns balance, and flex sections do the same */
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords),
+    [data-print="lyrics"] :is(.song-sheet--columns-lyrics, .song-sheet--pages-lyrics) {
+        display: block;
+        columns: 2;
+        column-gap: 1.8em;
+    }
+
+    /* On one page: the first column fills down to the foot of the page, then the second
+       (column-fill: auto), so the song reads down the left first. That needs a height: one
+       page at most (100vh is the printed page, less room for the header). PrintLayout keeps
+       a wide margin, since an overflow would be cut */
+    [data-print="chords"] .song-sheet--columns-chords,
+    [data-print="lyrics"] .song-sheet--columns-lyrics {
+        column-fill: auto;
+    }
+
+    [data-print="chords"] .song-sheet--columns-chords {
+        max-height: calc(100vh - 140px);
+    }
+
+    [data-print="lyrics"] .song-sheet--columns-lyrics {
+        max-height: calc(100vh - 100px);
+    }
+
+    /* Over several pages: an open height, so nothing is ever cut; every page is full but
+       the last (column-fill: balance, which also avoids the blank page) */
+    [data-print="chords"] .song-sheet--pages-chords,
+    [data-print="lyrics"] .song-sheet--pages-lyrics {
+        column-fill: balance;
+    }
+
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) {
+        padding-left: 1.5em;
+    }
+
+    /* Block sections, spaced with margins between them: a margin after the last one, at the
+       foot of a full page, also opens a blank page */
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .song-section,
+    [data-print="lyrics"] :is(.song-sheet--columns-lyrics, .song-sheet--pages-lyrics) .song-section {
+        display: block;
+        margin-bottom: 0;
+    }
+
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .song-section + .song-section,
+    [data-print="lyrics"] :is(.song-sheet--columns-lyrics, .song-sheet--pages-lyrics) .song-section + .song-section {
+        margin-top: 12pt;
+    }
+
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .song-section > * + * {
+        margin-top: 5pt;
+    }
+
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .song-section__label + * {
+        margin-top: 3pt;
+    }
+
+    [data-print="lyrics"] :is(.song-sheet--columns-lyrics, .song-sheet--pages-lyrics) .song-section > * + * {
+        margin-top: 2pt;
+    }
+
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .song-section--chorus {
+        padding-left: 0.6em;
+    }
+
+    /* Chords after the last word hang past the end of the line (into the gap) instead of
+       dropping to a row of their own */
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .w--tail {
+        width: 0;
+        min-width: 0;
+    }
+
+    /* … unless it carries the note of the line: that one is read, so it keeps its room */
+    [data-print="chords"] :is(.song-sheet--columns-chords, .song-sheet--pages-chords) .w--tail:has(.line__note) {
+        width: auto;
+    }
+}

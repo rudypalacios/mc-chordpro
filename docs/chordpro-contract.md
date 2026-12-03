@@ -61,9 +61,9 @@ the same input would be stored differently.
 | **O5** | A chord in parentheses `[(G)]` keeps them in every notation and transposes. A note at the end of a line (`aleluya {ci: bis}`) belongs to that line; on a line of its own `{ci: x2}` stays under the stanza. | `parser.ts`, `chord.ts` |
 | **O6** | Syllable underline: where a chord's syllable ends. | `syllable.ts` |
 | **O7** | The HTML of a song (`sections › lines › words › segments`, the classes `song-section--verse`, `line--first`, `line--chords`, `line--plain`, `line--note`, `w`, `w--tail`, `seg`, `ch`, `lyr`, `syl`, `line__note`). | `sheet.ts` |
-| **O8** | **Verse numbers on screen and on paper:** a stanza is numbered `1.`, `2.`… in the margin instead of a "Verso N" label; a label that is not "Verso N" is still shown. | `sheet.css`, `print/print.css` |
-| **O9** | **A stanza of only chords and notes** (an intro: `{ci: Intro}` and a line of chords) takes **no verse number**, and its chords have **no empty row of text under them**, on screen and on paper. The HTML is the same; this is CSS. | `sheet.css`, `print/print.css` |
-| **O10** | **Printing:** with chords / lyrics only, the cascade normal → compact → two columns → several pages, Letter paper, the header (title, author, part, musical data), the key of the list. | `print/layout.ts`, `plan.ts`, `print.css` |
+| **O8** | **Verse numbers on screen and on paper:** a stanza is numbered `1.`, `2.`… in the margin instead of a "Verso N" label; a label that is not "Verso N" is still shown. | `sheet.css`, `sheet-print.css` |
+| **O9** | **A stanza of only chords and notes** (an intro: `{ci: Intro}` and a line of chords) takes **no verse number**, and its chords have **no empty row of text under them**, on screen and on paper. The HTML is the same; this is CSS. | `sheet.css`, `sheet-print.css` |
+| **O10** | **Printing:** with chords / lyrics only, the cascade normal → compact → two columns → several pages, Letter paper, the header (title, author, part, musical data), the key of the list. | `print/layout.ts`, `plan.ts`; the sheet on paper: `sheet-print.css`; the page around it is the host's |
 | **O11** | **Copy:** selecting lyrics and copying puts each chord on a line above the words, over its syllable, and copies only what was selected; the verse label is copied even when a number is shown. | `copy-sheet.ts` |
 
 Lista only, **by design** (not part of the contract): lists, sections and templates, sharing links, the player,
@@ -92,7 +92,7 @@ and Lista's own `transpose` gives the same 4 462 values with no exception.
 | O8 verse numbers | **no test** (CSS) | ✅ | ✅ on screen (#45) and on paper | ❌ |
 | O9 chord-only stanza | **no test** (CSS; its #48 was checked in Chromium by hand) | ✅ | ✅ (its #48) | ❌ |
 | O10 print cascade | fixtures: 346 cases | ✅ | ✅ identical | ❌ |
-| O10 print CSS | **no test** (copied by hand) | ✅ | ✅ copied, O9 included | ❌ |
+| O10 print CSS | `sheet-print.css`: its shape is tested here; Lista's paper is pixel-identical to what it printed before (80 pages, four layouts) | ✅ uses the file | ✅ its own copy, **not compared** | ❌ |
 | O11 copy | unit tests on each side, **not compared** | ✅ | ✅ (#45, `song-copy.js`) | — |
 | I1 capitalise | Lista's tests | ✅ | — | ❌ |
 | I2 Latin → English | fixtures for `english()`; importer tests | ✅ | ✅ in the parser's chords only | ❌ |

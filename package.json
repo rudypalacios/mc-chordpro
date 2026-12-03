@@ -1,6 +1,6 @@
 {
   "name": "mc-chordpro",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "ChordPro parsing, chords and transposition, lyrics rendering and print layout for Músicos Católicos",
   "license": "MIT",
   "type": "module",
