@@ -44,7 +44,7 @@ still unproven or different.
 | **I4** | A whole sheet read from a **PDF** or a **photo** reaches I3 as text. (Client only, WebAssembly; **not** carried to PHP, and the owner postponed any work on it, 2026-12-02.) | `pdf/`, `ocr/` |
 | **I5** | **Changing the key in the editor writes the new key into the text**: every bracket that is wholly a chord (also `[(D)]`, also typed in Latin) and the `{key: …}` directive move; the rest is left byte for byte. | `chordpro/transpose-body.ts` |
 | **I6** | The preview is the reading view drawn by the same renderer (`sheetHtml`); it only cuts each line at its syllables so a chord can be put on one by touching it. | `chordpro/edit-sheet.ts`, `places.ts` |
-| **I7** | Editor tools: insert a section, a note, a chorus, capo, tempo, time; change the case of the words (not of chords or directives); a chord built from note, accidental, number, terms and bass. | `insert.ts`, `letter-case.ts`, `chord-builder.ts`, `format-bar.ts` (the menu "Formato" / "Insertar": its entries and how they edit a field) |
+| **I7** | Editor tools: insert a section, a note, a chorus, capo, tempo, time; change the case of the words (not of chords or directives); a chord built from note, accidental, number, terms and bass. | `insert.ts`, `letter-case.ts`, `chord-builder.ts`, `format-bar.ts` (the menu "Formato" / "Insertar": its entries and how they edit a field), `editor/lyrics-toolbar.ts` + `lyrics-toolbar.css` (the bar that shows it, the same in every host) |
 
 I6 and I7 are about the *editor's interface*, not about what a song means; a place may offer them or not without
 making a song read differently. I1 to I5 change **what is stored**, so a place that writes songs must do them or
@@ -102,7 +102,7 @@ The admin does not carry a rule of its own: it bundles this package (`frontend/`
 | I2 Latin → English | fixtures for `english()`; importer tests | ✅ | ✅ in the parser's chords only | ✅ the package's parser |
 | I3 paste conversion | this package's tests (`importer`) | ✅ | — | ✅ with "Deshacer" |
 | I5 key into the text | this package's tests | ✅ | — | ✅ the "Tono" buttons |
-| I7 editor tools | `format-bar.ts`, `insert.ts`, `letter-case.ts`: tests here | ✅ all, with the chord builder | — | ✅ "Formato" and "Insertar"; **no chord builder** |
+| I7 editor tools | `format-bar.ts`, `insert.ts`, `letter-case.ts`: tests here; the bar is one file for both hosts | ✅ all, with the chord builder | — | ✅ the same bar ("Formato", "Insertar", the key); **no chord builder** |
 
 The admin's glue (the field, the menus, the preview beside it) has unit tests for its pure parts and was checked in Chromium
 with the real Bootstrap by hand; the repository holds no browser test of it yet.
