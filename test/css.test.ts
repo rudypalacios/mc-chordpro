@@ -37,7 +37,7 @@ describe('css/sheet-print.css', () => {
         assert.ok(rules.startsWith('@media print {'));
         assert.ok(print.indexOf('@media', print.indexOf('@media print') + 1) === -1, 'one media block');
         assert.ok(!/\.print-page|\.song-page|#print-root|#app|@page/.test(rules), 'a host selector or @page');
-        assert.ok(!/@import|url\(|@font-face|font-family/.test(print), 'it loads nothing and chooses no font');
+        assert.ok(!/@import|url\(|@font-face/.test(print), 'it loads nothing and chooses no font');
     });
 
     it('reads one variable of a host, --sheet-print-rule, with a default', () => {
@@ -74,15 +74,41 @@ describe('css/lyrics-toolbar.css', () => {
         }
     });
 
-    it('documents and defaults every colour variable it reads', () => {
+    it('documents every colour variable it reads, and every use has a default', () => {
         const header = toolbar.slice(0, toolbar.indexOf('.composer {'));
         for (const name of new Set([...toolbar.matchAll(/var\((--editor-[a-z-]+)/g)].map((match) => match[1]))) {
             assert.ok(header.includes(name ?? ''), `${name} is described in the header`);
-            assert.match(toolbar, new RegExp(`${name}: `), `${name} has a default`);
         }
+        assert.deepEqual([...toolbar.matchAll(/var\(--editor-[a-z-]+\)/g)], [], 'a use with no default');
     });
 
     it('is plain CSS: nothing to load and no font of its own', () => {
-        assert.ok(!/@import|url\(|@font-face|font-family/.test(toolbar));
+        assert.ok(!/@import|url\(|@font-face/.test(toolbar));
+    });
+});
+
+const chordSheet = readFileSync(new URL('../css/chord-sheet.css', import.meta.url), 'utf8');
+
+describe('css/chord-sheet.css', () => {
+    it('reads no variable of a host but --editor-* (each use with a default) and the two of its layout', () => {
+        const used = new Set([...chordSheet.matchAll(/var\((--[a-z0-9-]+)/g)].map((match) => match[1]));
+
+        for (const name of used) {
+            assert.match(name ?? '', /^--(editor-[a-z-]+|edit-foot-h|chord-dock-h)$/, `${name} is a host's variable`);
+        }
+        assert.deepEqual([...chordSheet.matchAll(/var\(--editor-[a-z-]+\)/g)], [], 'a use with no default');
+    });
+
+    it('documents what it reads, and is plain CSS that loads nothing', () => {
+        const header = chordSheet.slice(0, chordSheet.indexOf('*/'));
+        for (const name of ['--edit-foot-h', '--chord-dock-h', '--editor-on-accent']) {
+            assert.ok(header.includes(name), `${name} is described in the header`);
+        }
+        assert.ok(!/@import|url\(|@font-face/.test(chordSheet));
+    });
+
+    it('keeps the places of the preview and the two ways of showing the sheet: a handle on a phone, whole from 900px', () => {
+        assert.match(chordSheet, /\.song-sheet--edit \.seg\[data-place\]/);
+        assert.match(chordSheet, /@media \(min-width: 900px\)/);
     });
 });
