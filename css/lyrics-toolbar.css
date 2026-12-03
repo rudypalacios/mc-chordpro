@@ -1,0 +1,267 @@
+/*
+ * The box of the lyrics in the editor of a song and its bar (`editor/lyrics-toolbar.ts`): one box, with the key (− key +) and the
+ * menus "Formato" and "Insertar" flush on top of the text. Lista and the admin load this same file, so the editor looks the
+ * same in both. The host puts the bar and its `<textarea>` in one `.composer`.
+ *
+ * The colours come from custom properties a host sets on `.composer` (all optional, with the defaults below):
+ *
+ *     --editor-bg           the box (behind the text)
+ *     --editor-surface      the list that hangs from a menu
+ *     --editor-bar          the bar, and the code chips in a list
+ *     --editor-border       the box's edge and the rules between things
+ *     --editor-text         the text of the bar and of the lists
+ *     --editor-muted        hints and headings
+ *     --editor-accent       the open menu, the key, the focus
+ *     --editor-accent-soft  what is under the cursor in a list
+ *     --editor-accent-rule  the rule of a chorus in the sample
+ *
+ * Sizes are in rem. Nothing else of a host is read.
+ */
+.composer {
+    --editor-bg: #101216;
+    --editor-surface: #181b21;
+    --editor-bar: #1f232b;
+    --editor-border: #2e3440;
+    --editor-text: #eceff4;
+    --editor-muted: #a3abb9;
+    --editor-accent: #6cb8ff;
+    --editor-accent-soft: rgba(108, 184, 255, 0.15);
+    --editor-accent-rule: rgba(108, 184, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    background: var(--editor-bg);
+    border: 1px solid var(--editor-border);
+    border-radius: 0.75rem;
+}
+
+.composer:focus-within {
+    border-color: var(--editor-accent);
+    box-shadow: 0 0 0 1px var(--editor-accent);
+}
+
+.composer textarea {
+    flex: 1;
+    border: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+    background: transparent;
+}
+
+.composer textarea:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.lyrics-toolbar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--editor-bar);
+    border-radius: 0.7rem 0.7rem 0 0;
+}
+
+.lyrics-toolbar__tone {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.lyrics-toolbar__tone button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    color: var(--editor-text);
+    background: transparent;
+    border: 0;
+    border-top-left-radius: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.lyrics-toolbar__tone button:first-child {
+    border-top-left-radius: 0.7rem;
+}
+
+.lyrics-toolbar__tone button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.lyrics-toolbar__key {
+    min-width: 2.6rem;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--editor-accent);
+}
+
+.lyrics-toolbar__sep {
+    align-self: stretch;
+    width: 1px;
+    margin: 0.5rem 0.25rem;
+    background: var(--editor-border);
+}
+
+.lyrics-toolbar__wrap {
+    position: static;
+}
+
+.lyrics-toolbar__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    color: var(--editor-text);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lyrics-toolbar__menu:hover,
+.lyrics-toolbar__menu[aria-expanded='true'] {
+    color: var(--editor-accent);
+    background: var(--editor-accent-soft);
+}
+
+/* The arrow is drawn, not typed */
+.lyrics-toolbar__menu i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.12rem) rotate(45deg);
+}
+
+.lyrics-toolbar__menu[aria-expanded='true'] i {
+    transform: translateY(0.1rem) rotate(225deg);
+}
+
+/* The list that hangs from a button of the bar */
+.lyrics-menu {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 8;
+    width: min(19rem, 100%);
+    padding: 0.25rem;
+    color: var(--editor-text);
+    background: var(--editor-surface);
+    border: 1px solid var(--editor-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
+    /* What the song's label wears in the sample, so it matches the list and not the page behind it */
+    --sheet-label-bg: var(--editor-bar);
+    --sheet-label-fg: var(--editor-muted);
+}
+
+.lyrics-menu[hidden] {
+    display: none;
+}
+
+.lyrics-menu[data-align='right'] {
+    right: 0;
+    left: auto;
+}
+
+.lyrics-menu h4 {
+    margin: 0.4rem 0.6rem 0.15rem;
+    color: var(--editor-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.lyrics-menu hr {
+    margin: 0.25rem 0.4rem;
+    border: 0;
+    border-top: 1px solid var(--editor-border);
+    opacity: 1;
+}
+
+.lyrics-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.6rem;
+    color: var(--editor-text);
+    background: none;
+    border: 0;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lyrics-menu__item:hover {
+    background: var(--editor-accent-soft);
+}
+
+.lyrics-menu__what {
+    display: grid;
+    gap: 0.2rem;
+    justify-items: start;
+}
+
+.lyrics-menu__what small {
+    color: var(--editor-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.lyrics-menu__item code {
+    flex: none;
+    padding: 0.05rem 0.35rem;
+    color: inherit;
+    background: var(--editor-bar);
+    border-radius: 0.3rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.lyrics-menu__example {
+    flex: none;
+    min-width: 2.2rem;
+    color: var(--editor-accent);
+    font-weight: 700;
+    text-align: center;
+}
+
+/* How each thing will look in the song */
+.lyrics-menu .song-section__label {
+    font-size: 0.7rem;
+}
+
+.lyrics-menu__note {
+    color: var(--editor-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+.lyrics-menu__chorus {
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--editor-accent-rule);
+    font-size: 0.95rem;
+}
+
+.lyrics-menu__chip {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    color: var(--editor-accent);
+    background: var(--editor-accent-soft);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
