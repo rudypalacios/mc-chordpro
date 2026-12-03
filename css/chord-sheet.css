@@ -34,6 +34,12 @@
     white-space: pre;
 }
 
+/* A line of only chords (an intro) keeps no row of text under it wherever this file comes in the cascade: the gap rule above gives
+   its text a display of its own, which would bring the row back */
+.song-sheet--edit .line--chords .lyr {
+    display: none;
+}
+
 .song-sheet--edit .ch[data-chord=''] + .lyr .syl {
     text-decoration: none;
 }
