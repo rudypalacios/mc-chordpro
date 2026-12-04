@@ -64,7 +64,7 @@ the same input would be stored differently.
 | **O8** | **Verse numbers on screen and on paper:** a stanza is numbered `1.`, `2.`… in the margin instead of a "Verso N" label; a label that is not "Verso N" is still shown. | `sheet.css`, `sheet-print.css` |
 | **O9** | **A stanza of only chords and notes** (an intro: `{ci: Intro}` and a line of chords) takes **no verse number**, and its chords have **no empty row of text under them**, on screen and on paper. The HTML is the same; this is CSS. | `sheet.css`, `sheet-print.css` |
 | **O10** | **Printing:** with chords / lyrics only, the cascade normal → compact → two columns → several pages, Letter paper, the header (title, author, part, musical data), the key of the list. | `print/layout.ts`, `plan.ts`; the sheet on paper: `sheet-print.css`; the page around it is the host's |
-| **O11** | **Copy:** selecting lyrics and copying puts each chord on a line above the words, over its syllable, and copies only what was selected; the verse label is copied even when a number is shown. | `copy-sheet.ts` |
+| **O11** | **Copy:** selecting lyrics and copying puts each chord on a line above the words, over its syllable, and copies only what was selected; the verse label is copied even when a number is shown. | `copy-sheet.ts` (the text, and the listener for the copy event) |
 
 Lista only, **by design** (not part of the contract): lists, sections and templates, sharing links, the player,
 accounts, sync, offline, guests.
@@ -97,7 +97,7 @@ The admin does not carry a rule of its own: it bundles this package (`frontend/`
 | O9 chord-only stanza | **no test** (CSS; checked in Chromium by hand) | ✅ | ✅ (its #48) | ✅ `sheet.css` |
 | O10 print cascade | fixtures: 346 cases | ✅ | ✅ identical, its CI | — it does not print |
 | O10 print CSS | `sheet-print.css`: its shape is tested here; Lista's paper was checked pixel by pixel against what it printed before (80 pages, four layouts; by hand, not a test of the repo) | ✅ uses the file | ✅ its own copy, **compared rule by rule** (`print-sheet.test.js`) | — |
-| O11 copy | unit tests on each side, **not compared** | ✅ | ✅ (#45, `song-copy.js`) | — |
+| O11 copy | `copy-sheet.ts` here; the cases are shared in `test/fixtures/copy.json` | ✅ uses the file | ✅ (#45, `song-copy.js`), tested against the shared cases | — |
 | I1 capitalise | this package's tests | ✅ | — | ✅ on leaving the field and on saving |
 | I2 Latin → English | fixtures for `english()`; importer tests | ✅ | ✅ in the parser's chords only | ✅ the package's parser |
 | I3 paste conversion | this package's tests (`importer`) | ✅ | — | ✅ with "Deshacer" |
@@ -128,7 +128,7 @@ Not proven, so liable to drift without anyone noticing:
 5. **The input rules (I1 to I5)** are tested only in this package. Proposed: the package writes `entrada.json` (input →
    stored text, with the warnings said) from its own tests, and any other place that writes songs must pass it. The
    direction is the opposite of `golden.json` because here the package is the only implementation.
-6. **Copy (O11)** has two tests that never meet.
+6. **Copy (O11)** was two tests that never met: the cases are now one file (`copy.json`) that this package and the site's `song-copy.js` both run. What the DOM listener selects is tested only here.
 
 ## 6. How a rule changes
 

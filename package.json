@@ -1,6 +1,6 @@
 {
   "name": "mc-chordpro",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "ChordPro parsing, chords and transposition, lyrics rendering and print layout for Músicos Católicos",
   "license": "MIT",
   "type": "module",
@@ -12,11 +12,13 @@
     "css",
     "dist",
     "docs",
-    "test/fixtures/golden.json"
+    "test/fixtures/golden.json",
+    "test/fixtures/copy.json"
   ],
   "exports": {
     "./css/*": "./css/*",
     "./fixtures/golden.json": "./test/fixtures/golden.json",
+    "./fixtures/copy.json": "./test/fixtures/copy.json",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
