@@ -1,0 +1,190 @@
+{
+  "_comment": "Cases of the copy rule (contract O11), shared: the package and the public site's song-copy.js are both tested against them. Written by hand; the expected text is the contract's.",
+  "rows": [
+    {
+      "name": "each chord goes over the first letter of the words it was sung with",
+      "line": {
+        "segments": [
+          {
+            "chord": "Re",
+            "text": "Ya no eres "
+          },
+          {
+            "chord": "Sol",
+            "text": "pan y "
+          },
+          {
+            "chord": "Re",
+            "text": "vino,"
+          }
+        ]
+      },
+      "expected": {
+        "chords": "Re         Sol   Re",
+        "words": "Ya no eres pan y vino,"
+      }
+    },
+    {
+      "name": "a chord may stand in the middle of a word",
+      "line": {
+        "segments": [
+          {
+            "chord": null,
+            "text": "de ro"
+          },
+          {
+            "chord": "Sol",
+            "text": "dillas yo caigo"
+          }
+        ]
+      },
+      "expected": {
+        "chords": "     Sol",
+        "words": "de rodillas yo caigo"
+      }
+    },
+    {
+      "name": "chords too close push the words on, so none lands on another",
+      "line": {
+        "segments": [
+          {
+            "chord": "Do",
+            "text": "a"
+          },
+          {
+            "chord": "Sol",
+            "text": "b"
+          },
+          {
+            "chord": "La",
+            "text": "cde"
+          }
+        ]
+      },
+      "expected": {
+        "chords": "Do Sol La",
+        "words": "a  b   cde"
+      }
+    },
+    {
+      "name": "a chord after the last word stays, and the note goes at the end of the line",
+      "line": {
+        "segments": [
+          {
+            "chord": "Re",
+            "text": "amén "
+          },
+          {
+            "chord": "La",
+            "text": " "
+          }
+        ],
+        "note": "x2"
+      },
+      "expected": {
+        "chords": "Re   La",
+        "words": "amén  x2"
+      }
+    },
+    {
+      "name": "a line with no chords has no row of chords",
+      "line": {
+        "segments": [
+          {
+            "chord": null,
+            "text": "Sin acordes"
+          }
+        ]
+      },
+      "expected": {
+        "chords": "",
+        "words": "Sin acordes"
+      }
+    }
+  ],
+  "texts": [
+    {
+      "name": "a line of chords above each line of words, a blank line before each section, and a line of only chords by itself",
+      "blocks": [
+        {
+          "label": "Coro"
+        },
+        {
+          "line": {
+            "segments": [
+              {
+                "chord": "Re",
+                "text": "Ya no eres "
+              },
+              {
+                "chord": "Sol",
+                "text": "pan"
+              }
+            ]
+          }
+        },
+        {
+          "line": {
+            "segments": [
+              {
+                "chord": null,
+                "text": "ahora que eres cuerpo"
+              }
+            ]
+          }
+        },
+        {
+          "label": "Verso 1"
+        },
+        {
+          "line": {
+            "segments": [
+              {
+                "chord": "La",
+                "text": ""
+              },
+              {
+                "chord": "Re",
+                "text": ""
+              }
+            ]
+          }
+        },
+        {
+          "line": {
+            "segments": [
+              {
+                "chord": "Mi",
+                "text": "cómo no te voy a adorar"
+              }
+            ]
+          }
+        },
+        {
+          "remark": "x2"
+        }
+      ],
+      "expected": "Coro\nRe         Sol\nYa no eres pan\nahora que eres cuerpo\n\nVerso 1\nLa Re\nMi\ncómo no te voy a adorar\nx2"
+    },
+    {
+      "name": "the first row of chords keeps its leading spaces: they are its columns",
+      "blocks": [
+        {
+          "line": {
+            "segments": [
+              {
+                "chord": null,
+                "text": "de ro"
+              },
+              {
+                "chord": "Sol",
+                "text": "dillas"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": "     Sol\nde rodillas"
+    }
+  ]
+}
